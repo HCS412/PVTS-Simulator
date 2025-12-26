@@ -1,0 +1,82 @@
+workload:
+  vector_dim: 256
+  similarity: cosine
+  precision: int8
+  top_k: 50
+  qps: 100
+  concurrency: 8
+  batch_size: 1
+  dataset:
+    num_vectors: 1000000
+    update_rate_per_day: 0.0
+  index:
+    mode: brute_force
+    ivf:
+      num_centroids: 65536
+      probes: 16
+
+arch:
+  tiles:
+    num_tiles: 16
+    local_top_k: 200
+    clock_ghz: 1.0
+    macs_per_cycle: 2048
+  memory:
+    mram:
+      read_energy_pj_per_bit: 0.5
+      write_energy_pj_per_bit: 5.0
+      read_latency_ns: 50
+      write_latency_ns: 200
+      banks: 16
+      bank_queue_depth: 32
+      bank_scheduler: round_robin
+      ecc_overhead: 1.1
+    sram:
+      size_kb: 256
+      read_energy_pj_per_bit: 0.05
+      write_energy_pj_per_bit: 0.08
+    line_buffer:
+      size_bytes: 4096
+      refill_policy: streaming
+
+  noc:
+    topology: mesh
+    link_bw_gbps: 200
+    hop_latency_ns: 5
+    router_energy_pj_per_bit: 0.2
+    link_energy_pj_per_bit: 0.1
+    broadcast:
+      model: tree_multicast
+      fanout_factor: 8
+    reduction:
+      model: tree_merge
+      cluster_size: 16
+    congestion:
+      enabled: true
+
+  power:
+    tile_leakage_w: 0.3
+    noc_idle_w: 3.0
+    gating:
+      enabled: true
+      wake_latency_us: 50
+
+baseline:
+  gpu:
+    mode: realtime
+    hbm_energy_pj_per_bit: 3.0
+    sram_energy_pj_per_bit: 0.05
+    compute_energy_pj_per_mac: 0.2
+    pcie:
+      enabled: true
+      energy_nj_per_kb: 30
+      latency_us: 5
+    software_tax:
+      kernel_launch_us: 5
+      host_overhead_us: 10
+
+experiments:
+  duration_s: 1
+  seed: 42
+  report_percentiles: [50, 95, 99]
+

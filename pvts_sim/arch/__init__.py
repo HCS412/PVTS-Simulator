@@ -1,0 +1,2 @@
+"""Architecture module initialization."""
+
